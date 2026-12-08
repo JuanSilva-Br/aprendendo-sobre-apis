@@ -16,7 +16,9 @@ app.use((err, req, res, next) => {
 })
 
 app.get("/", (req, res) => {
-    res.status(200).send("Olá Mundo");
+    res.type('text');
+    res.status(200).send("Olá Mundo")
+    
 })
 
 app.get("/health", (req, res) => {
@@ -29,20 +31,52 @@ app.get("/hora", (req, res) =>{
 })
 
 app.post("/echo", (req, res) => {
-    try{
-        res.status(201).json(req.body)
-    } catch(err){
-        res.status(400).json({messagem: "JSON invalído"})
-    }
-    
+    res.status(201).json(req.body)  
 })
 
+//Parte B
+app.get("/saudacao/:nome", (req, res) => {
+    const { nome } = req.params
+    console.log(nome)
+    res.json({messagem: `Olá, ${nome}`})
+})
+app.get("/soma", (req, res) => { 
+    const a = Number(req.query.a) // Pega os valores dos parametros esperados a e b
+    const b = Number(req.query.b)
+    
+    if(Number.isNaN(a) || Number.isNaN(b)){ // Verifico se é um Not a Number pois ira sempre retornar NaN caso as variaveis não existam ou sejam  strings
+       return res.status(400).json({
+        messagem: "Dados Invalídos!"
+       })
+    }
+     return res.json({ // Retorna o resultado se estiver tudo ok
+            resultado:  `${a + b}`
+        })
+})
+const livros = [{nome: "Diário de um Banana 1", id: 1}, {nome: "Vidas Secas", id: 2}, { nome: "Harry Porter", id: 3}]
+app.get("/livros/:id", (req, res) => {
+    const  id  = Number(req.params.id) // Acesso o parametro já convertendo de string para Number
+    let verify = false // Vericador de Livro encontrado ou não
+    for(let c = 0; c < livros.length; c++){ // Como é um array simples percorro minha lista e verifico se existe o id do livro informado
+        if(livros[c].id == id){
+            return res.status(200).json(livros[c])
+            verify = true // Retorna True se achar um livro
+        }
+    }
+    if(!verify){ // Casp verify seja false retorna um erro e uma mensagem
+       return res.status(404).json({
+            messagem: "Livro não encontrado"
+        })
+    }
+})
 
  //Midleware comum 404
 app.use((req, res, next) => {
   return res.status(404).json("Not Found")
   
 })
+
+
 
 app.use((err, req, res, next) => {
     console.error(err)
